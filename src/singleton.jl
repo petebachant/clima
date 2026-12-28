@@ -3,8 +3,8 @@
 
 A communications context for single-process runs. All communication
 primitives (e.g., [`reduce`](@ref), [`gather`](@ref), [`barrier`](@ref))
-are no-ops. [`AbstractCPUDevice`](@ref) and [`CUDADevice`](@ref) device
-options are currently supported.
+are no-ops. [`AbstractCPUDevice`](@ref) and [`AbstractGPUDevice`](@ref)
+device options are currently supported.
 
 # Fields
 - `device`: the [`AbstractDevice`](@ref) on which computations run.
@@ -17,7 +17,10 @@ SingletonCommsContext() = SingletonCommsContext(device())
 
 device(ctx::SingletonCommsContext) = ctx.device
 
-init(::SingletonCommsContext) = (1, 1)
+function init(ctx::SingletonCommsContext)
+    OPTIMIZE_DEVICE && optimize_device(device(ctx))
+    return (1, 1)
+end
 
 mypid(::SingletonCommsContext) = 1
 iamroot(::SingletonCommsContext) = true
